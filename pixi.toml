@@ -1,0 +1,53 @@
+[workspace]
+name = "nerp"
+version = "0.1.0"
+description = "NeRP: Implicit Neural Representation Learning with Prior Embedding"
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+
+[tasks]
+# 环境信息
+info = "python -c 'import torch; print(f\"PyTorch {torch.__version__}, MPS available: {torch.backends.mps.is_available()}, MPS built: {torch.backends.mps.is_built()}\")'"
+
+# 修补 meshgrid 兼容性（PyTorch 2.x 强制执行一次）
+patch = "python scripts/patch_meshgrid.py"
+
+# Phase 1: Prior Embedding
+prior = { cmd = "DEVICE=mps python train_image_regression.py --config configs/image_regression.yaml", depends-on = ["patch"] }
+
+# Phase 2: CT 重建（带先验）
+recon = { cmd = "DEVICE=mps python train_ct_recon.py --config configs/ct_recon.yaml --pretrain", depends-on = ["prior"] }
+
+# Phase 2 单独运行（如果 prior 已完成，跳过 prior 任务）
+recon_only = { cmd = "DEVICE=mps python train_ct_recon.py --config configs/ct_recon.yaml --pretrain", depends-on = ["patch"] }
+
+# 对比实验（不带先验）
+recon_noprior = { cmd = "DEVICE=mps python train_ct_recon.py --config configs/ct_recon.yaml", depends-on = ["patch"] }
+
+# CPU 模式（MPS 出问题时回退）
+prior_cpu = { cmd = "DEVICE=cpu python train_image_regression.py --config configs/image_regression.yaml", depends-on = ["patch"] }
+recon_cpu = { cmd = "DEVICE=cpu python train_ct_recon.py --config configs/ct_recon.yaml --pretrain" }
+
+# 一条命令跑全部
+all = { cmd = "echo '=== 全部完成 ==='", depends-on = ["prior", "recon"] }
+
+# === 你自己的 CT 数据 (Xie De Chen Sinus) ===
+xie_convert = "python scripts/convert_dicom.py"
+xie_prior = { cmd = "DEVICE=mps python train_image_regression.py --config configs/xie_image_regression.yaml", depends-on = ["patch", "xie_convert"] }
+xie_recon = { cmd = "DEVICE=mps python train_ct_recon.py --config configs/xie_ct_recon.yaml --pretrain", depends-on = ["xie_prior"] }
+xie_recon_only = { cmd = "DEVICE=mps python train_ct_recon.py --config configs/xie_ct_recon.yaml --pretrain", depends-on = ["patch"] }
+xie_all = { cmd = "echo '=== Xie 数据全部完成 ==='", depends-on = ["xie_prior", "xie_recon"] }
+
+[dependencies]
+python = ">=3.10"
+pytorch = ">=2.0"
+torchvision = ">=0.15"
+numpy = ">=1.24"
+scikit-image = ">=0.20"
+pyyaml = ">=6.0"
+opencv = ">=4.8"
+tensorboardx = ">=2.6"
+pip = ">=26.1.2,<27"
+tqdm = ">=4.67.3,<5"
+matplotlib = ">=3.10.9,<4"
+pydicom = ">=3.0.2,<4"

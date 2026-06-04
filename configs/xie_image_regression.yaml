@@ -1,0 +1,33 @@
+# Logger options
+log_iter: 10
+val_iter: 100
+
+# Optimization options
+max_iter: 1000
+batch_size: 1
+loss: L2
+optimizer: Adam
+weight_decay: 0.0001
+beta1: 0.9
+beta2: 0.999
+lr: 0.0001
+
+# Model options
+model: SIREN
+net:
+  network_input_size: 512
+  network_output_size: 1
+  network_depth: 8
+  network_width: 256
+
+encoder:
+  embedding: gauss
+  scale: 4
+  embedding_size: 256
+  coordinates_size: 2
+
+# Data
+data: xie_prior
+img_size: 256
+img_slice: 48
+img_path: ./data/xie_prior.npz

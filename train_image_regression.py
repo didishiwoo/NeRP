@@ -2,6 +2,8 @@ import os
 import argparse
 import shutil
 
+import device_patch  # ← 对 Mac MPS 的支持：拦截 .cuda() 重定向到 MPS
+
 import torch
 import torch.nn as nn
 import torchvision

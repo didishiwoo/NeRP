@@ -1,0 +1,36 @@
+# Logger options
+log_iter: 10
+val_iter: 100
+
+# Optimization options
+max_iter: 1000
+batch_size: 1
+loss: L2
+optimizer: Adam
+weight_decay: 0.0
+beta1: 0.9
+beta2: 0.999
+lr: 0.00001
+
+# Model options
+model: SIREN
+net:
+  network_input_size: 512
+  network_output_size: 1
+  network_depth: 8
+  network_width: 256
+
+encoder:
+  embedding: gauss
+  scale: 4
+  embedding_size: 256
+  coordinates_size: 2
+
+num_proj: 20
+
+# Data
+data: xie_target
+img_size: 256
+img_slice: 48
+img_path: ./data/xie_target.npz
+pretrain_model_path: ./outputs/xie_image_regression/xie_prior/slice{}_img256_SIREN_512_256_8_L2_lr0.0001_encoder_gauss_scale4_size256/checkpoints/model_001000.pt

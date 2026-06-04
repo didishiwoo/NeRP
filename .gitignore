@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.dcm
+
+# Large data files (240MB)
+data/
+
+# Model checkpoints
+outputs/**/checkpoints/
+outputs/**/config.yaml
+
+# TensorBoard logs (reproducible)
+logs/
+
+# pixi environment
+.pixi/
